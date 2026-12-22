@@ -1,4 +1,4 @@
-# Sonic - AI-Powered Audio Fingerprinting
+# Sonic - Audio Fingerprinting
 
 A modern audio fingerprinting service with a beautiful dark-themed web interface. Built with Go (backend) and SvelteKit (frontend).
 
@@ -33,14 +33,11 @@ A modern audio fingerprinting service with a beautiful dark-themed web interface
 ### Installation
 
 ```bash
-# Clone the project
-cd audio-fingerprinting
-
-# Install Go dependencies
-go mod tidy
+git clone https://github.com/adwaiyrandale/sonic.git
+cd sonic
 
 # Build backend
-go build -o audio-fingerprinting .
+go build -o sonic-server .
 
 # Install frontend dependencies
 cd sonic && npm install && cd ..
@@ -53,7 +50,7 @@ cd sonic && npm install && cd ..
 redis-server
 
 # Terminal 2: Start Backend
-./audio-fingerprinting
+./sonic-server
 
 # Terminal 3: Start Frontend
 cd sonic && npm run dev
@@ -100,7 +97,7 @@ cd sonic && npm run dev
 ## 📁 Project Structure
 
 ```
-audio-fingerprinting/
+sonic/
 ├── main.go                    # Entry point
 ├── config/config.go           # Configuration
 ├── fingerprint/
@@ -144,16 +141,6 @@ audio-fingerprinting/
 2. Count matching hashes per song
 3. Calculate similarity ratio
 4. Return best match ≥ 60%
-
-## 📊 Performance
-
-- **Fingerprinting**: ~1-2s for 10-second audio
-- **Recognition**: ~100-500ms
-- **Memory**: Minimal (64-bit hashes only)
-
-## 📝 License
-
-MIT
 
 ## API Endpoints
 
@@ -205,7 +192,7 @@ Response:
 ### Recognize a Song (gofft)
 
 ```bash
-curl -X GET -F "file=@sample.mp3" http://localhost:8080/recognize
+curl -X POST -F "file=@sample.mp3" http://localhost:8080/recognize
 ```
 
 Response (match found):
@@ -228,7 +215,7 @@ Response (no match):
 ### Recognize a Song (Custom FFT)
 
 ```bash
-curl -X GET -F "file=@sample.mp3" http://localhost:8080/recognize/custom
+curl -X POST -F "file=@sample.mp3" http://localhost:8080/recognize/custom
 ```
 
 ### List All Registered Songs
@@ -333,7 +320,7 @@ song:{song_name}:hashes → SET of fingerprint hashes (uint64 as strings)
 ## Project Structure
 
 ```
-audio-fingerprinting/
+sonic/
 ├── main.go              # Entry point, server setup
 ├── config/
 │   └── config.go        # Configuration management
@@ -386,7 +373,7 @@ Open http://localhost:5173 in your browser.
 
 ```bash
 # 1. Start the server
-./audio-fingerprinting
+./sonic-server
 
 # 2. Register a few songs
 curl -X POST -F "file=@song1.mp3" -F "name=Song One" http://localhost:8080/fingerprint
@@ -397,7 +384,7 @@ curl -X POST -F "file=@song3.mp3" -F "name=Song Three" http://localhost:8080/fin
 curl http://localhost:8080/songs
 
 # 4. Recognize a sample (5-10 sec snippet)
-curl -X GET -F "file=@sample.mp3" http://localhost:8080/recognize
+curl -X POST -F "file=@sample.mp3" http://localhost:8080/recognize
 
 # 5. Check Redis data
 redis-cli SMEMBERS songs
@@ -440,13 +427,3 @@ ls -la song.mp3
 - Use 5-10 seconds of audio for better matching
 - Audio quality affects matching accuracy
 - Try both FFT implementations (`/recognize` vs `/recognize/custom`)
-
-## Performance
-
-- **Fingerprinting**: ~1-2 seconds for 10-second audio
-- **Recognition**: ~100-500ms depending on number of stored songs
-- **Memory**: Minimal (only stores 64-bit hashes)
-
-## License
-
-MIT
