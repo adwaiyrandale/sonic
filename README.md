@@ -6,7 +6,7 @@ A modern audio fingerprinting service with a beautiful dark-themed web interface
 
 ### Backend (Go)
 - **Dual FFT Implementations**: Optimized gofft + custom Cooley-Tukey algorithm
-- **Fuzzy Matching**: 60% similarity threshold for robust recognition
+- **Local Recognition**: Match audio against registered samples stored in Redis, using a 60% similarity threshold
 - **Redis Storage**: Fast fingerprint lookup and storage
 - **REST API**: Full CRUD operations for fingerprint management
 - **CORS Enabled**: Ready for frontend integration
@@ -20,14 +20,12 @@ A modern audio fingerprinting service with a beautiful dark-themed web interface
 - **Circular Progress**: Spring-animated progress indicators
 - **Confetti Effects**: Celebration on successful match
 - **No-Match Flow**: Auto-redirect to register unknown songs
-- **Spotify Integration**: Album art and metadata lookup
-- **AcoustID Ready**: External fingerprint database integration
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 - Go 1.21+
-- Node.js 18+
+- Node.js 22.12+ for the frontend
 - Redis (localhost:6379)
 
 ### Installation
@@ -82,17 +80,12 @@ cd sonic && npm run dev
 | DELETE | `/fingerprint/:name` | Delete song |
 | GET | `/songs` | List all songs |
 
-## 🌐 External APIs
+## External integration status
 
-### AcoustID Integration
-- Free, open-source fingerprint database
-- 34+ million tracks
-- Automatic metadata lookup
+The default checkout recognizes audio only against samples registered with Sonic. Register a track before trying to identify a clip from it.
 
-### Spotify Integration
-- Album art display
-- Artist/album metadata
-- Direct Spotify links
+- **Spotify metadata**: The frontend includes a metadata lookup, but authenticated Spotify access is not configured in the default checkout. Recognition does not depend on Spotify.
+- **AcoustID**: The frontend includes a lookup helper, but the recognition flow does not call it. A local miss does not trigger an external search.
 
 ## 📁 Project Structure
 
@@ -275,12 +268,6 @@ redis-cli SCARD "song:My Song:hashes"
 
 ```bash
 redis-cli KEYS "*"
-```
-
-### Delete All Data (Reset)
-
-```bash
-redis-cli FLUSHDB
 ```
 
 ### Watch Real-time Operations
